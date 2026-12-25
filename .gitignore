@@ -1,0 +1,4 @@
+.venv/
+.env
+dot_assistant.log
+__pycache__/
