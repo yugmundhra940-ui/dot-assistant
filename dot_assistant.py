@@ -11,7 +11,17 @@ import gzip
 from pathlib import Path
 
 _here = Path(__file__).resolve().parent
-_parts = sorted(p for p in _here.glob("dot_assistant.b64.*") if p.name.rsplit(".", 1)[-1].isdigit())
-_packed = "".join("".join(p.read_text(encoding="ascii").split()) for p in _parts)
-_code = gzip.decompress(base64.b64decode(_packed))
+_parts = sorted((p for p in _here.glob("dot_assistant.b64.*") if p.name.rsplit(".", 1)[-1].isdigit()),
+                key=lambda p: int(p.name.rsplit(".", 1)[-1]))
+_packed = ""
+_code = None
+for _part in _parts:
+    _packed += "".join(_part.read_text(encoding="ascii").split())
+    try:
+        _code = gzip.decompress(base64.b64decode(_packed))
+        break
+    except Exception:
+        continue
+if _code is None:
+    raise SystemExit("The app files are damaged. Download the zip again.")
 exec(compile(_code, str(_here / "dot_assistant.py"), "exec"), globals())
